@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: caskagent
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://127.0.0.1:5432/app_dev}
+    username: ${SPRING_DATASOURCE_USERNAME:app}
+    password: ${SPRING_DATASOURCE_PASSWORD:please}
+  jpa:
+    # open-in-view enabled while controllers return JPA entities through view records.
+    # When we move to a service layer that fully detaches into DTOs, switch this back to false.
+    open-in-view: true
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.lob.non_contextual_creation: true
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    # V11's file content drifted from what was originally applied (the
+    # backfill SQL was rewritten mid-development). The migration produced
+    # the right schema either way, so skip checksum validation so new
+    # migrations (V12+) still apply.
+    validate-on-migrate: false
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never

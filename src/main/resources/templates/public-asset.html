@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${title} + ' — caskagent'">Asset — caskagent</title>
+    <meta name="description" th:content="|Maturing ${kind}: ${title}|">
+    <link rel="canonical" th:href="${canonicalUrl}">
+
+    <meta property="og:type" content="article">
+    <meta property="og:title" th:content="${title}">
+    <meta property="og:description" th:content="|Maturing ${kind}|">
+    <meta property="og:url" th:content="${canonicalUrl}">
+    <meta property="og:image" th:content="${photoUrl}" th:if="${photoUrl != null}">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+               max-width: 720px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; color: #222; }
+        h1 { margin-bottom: 0.25rem; }
+        .kind { color: #666; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 0.1em; }
+        .photo { width: 100%; border-radius: 8px; margin: 1rem 0; }
+        .qr { width: 128px; height: 128px; }
+        .poetry { font-style: italic; border-left: 3px solid #ccc; padding-left: 1rem; margin: 1.5rem 0; }
+        .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1.5rem 0; }
+        .meta dt { color: #666; font-size: 0.85rem; }
+        .meta dd { margin: 0 0 0.5rem; font-size: 1.1rem; }
+        table.market { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        table.market th, table.market td { padding: 0.25rem 0.5rem; text-align: left; border-bottom: 1px solid #eee; }
+    </style>
+</head>
+<body>
+    <p class="kind" th:text="${kind}">whisky</p>
+    <h1 th:text="${title}">Asset title</h1>
+
+    <img class="photo" th:if="${photoUrl != null}" th:src="${photoUrl}" th:alt="${title}">
+
+    <p class="poetry" th:if="${poetry != null and !#strings.isEmpty(poetry)}" th:text="${poetry}"></p>
+
+    <dl class="meta">
+        <div>
+            <dt>Angels' share</dt>
+            <dd>
+                <span th:if="${angelsShare != null}" th:text="${angelsShare} + '%'">0%</span>
+                <span th:if="${angelsShare == null}">—</span>
+            </dd>
+        </div>
+        <div>
+            <dt>Last regauge</dt>
+            <dd>
+                <span th:if="${lastRegaugeAt != null}"
+                      th:text="${#temporals.format(lastRegaugeAt, 'yyyy-MM-dd')}">—</span>
+                <span th:if="${lastRegaugeAt == null}">—</span>
+            </dd>
+        </div>
+    </dl>
+
+    <h2>Market history</h2>
+    <table class="market" th:if="${!marketHistory.isEmpty()}">
+        <thead>
+            <tr><th>As of</th><th>Price index</th></tr>
+        </thead>
+        <tbody>
+            <tr th:each="row : ${marketHistory}">
+                <td th:text="${row.asOf}">2026-04-01</td>
+                <td th:text="${row.priceIndex}">100.0000</td>
+            </tr>
+        </tbody>
+    </table>
+    <p th:if="${marketHistory.isEmpty()}">No market history available for this asset type.</p>
+
+    <h2>Share</h2>
+    <img class="qr" th:src="${qrUrl}" alt="QR code linking to this page">
+</body>
+</html>
