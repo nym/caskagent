@@ -49,23 +49,33 @@ write the reason in `TRADEOFFS`. Flexibility over rigidity.
 
 | Layer             | Default                | Preferred over                          | Why the default                                                                 |
 |-------------------|------------------------|------------------------------------------|---------------------------------------------------------------------------------|
-| Language          | **TypeScript**         | JavaScript, Flow                         | Type safety surfaces errors before runtime; refactors are mechanically safe     |
-| UI framework      | **React**              | Vue, Svelte, Angular, Solid              | Largest ecosystem, best LLM training coverage, React Router 7 for full-stack    |
-| Build tool        | **Vite**               | Webpack, Parcel, esbuild (standalone)   | Fast HMR, zero-config for TS/JSX, stable plugin API                             |
-| Test runner       | **Vitest**             | Jest, Mocha                              | Vite-native; shares the same config and transforms — no second toolchain        |
+| Backend framework | **Spring Boot**        | Quarkus, Micronaut, Express, FastAPI     | Mature ecosystem, batteries-included (security, data, actuator), strong JVM perf|
+| Backend language  | **Java 21 (LTS)**      | Kotlin, Scala, Groovy                    | Default JVM language; broadest library/tooling coverage; Kotlin OK if justified |
+| Backend build     | **Gradle (Kotlin DSL)**| Maven                                    | Faster incremental builds, type-safe build scripts                              |
+| Backend tests     | **JUnit 5 + Testcontainers** | TestNG, Spock                      | Standard Spring Boot pairing; Testcontainers gives real Postgres in CI          |
+| Frontend language | **TypeScript**         | JavaScript, Flow                         | Type safety surfaces errors before runtime; refactors are mechanically safe     |
+| UI framework      | **React**              | Vue, Svelte, Angular, Solid              | Largest ecosystem, best LLM training coverage                                   |
+| 3D / graphics     | **Three.js (+ R3F)**   | Babylon.js, raw WebGL, PlayCanvas        | De facto WebGL standard; React Three Fiber gives declarative scene graph        |
+| Frontend build    | **Vite**               | Webpack, Parcel, esbuild (standalone)    | Fast HMR, zero-config for TS/JSX, stable plugin API                             |
+| Frontend tests    | **Vitest**             | Jest, Mocha                              | Vite-native; shares the same config and transforms — no second toolchain        |
 | E2E tests         | **Playwright**         | Cypress, Selenium                        | Cross-browser, first-party MCP integration (see `VSCODE_SETUP.md`)              |
-| ORM / SQL         | **Drizzle**            | Prisma, TypeORM, Sequelize, Knex         | TS-first schema, lightweight, no runtime code generation, transparent SQL       |
 | Relational DB     | **PostgreSQL**         | MySQL, SQLite (for dev), MongoDB         | Extensions (`pgvector`, `PostGIS`), JSONB, battle-tested for audit workloads    |
-| Vector DB         | **Qdrant**             | Pinecone, Weaviate, Chroma, `pgvector`   | Dedicated engine, better recall at scale; `pgvector` is OK for <1M vectors     |
-| Package manager   | **pnpm**               | npm, yarn                                | Strict hoisting prevents phantom deps; smaller `node_modules`; lockfile stable  |
-| Formatter         | **treefmt + prettier** | Prettier standalone, biome               | `treefmt` unifies md/json/yaml/nix/shell under one command                      |
+| Persistence       | **Spring Data JPA + Flyway** | MyBatis, jOOQ, plain JDBC          | Idiomatic Spring Boot; Flyway for versioned, repeatable migrations              |
+| Vector DB         | **Qdrant**             | Pinecone, Weaviate, Chroma, `pgvector`   | Dedicated engine, better recall at scale; `pgvector` is OK for <1M vectors      |
+| Frontend pkg mgr  | **pnpm**               | npm, yarn                                | Strict hoisting prevents phantom deps; smaller `node_modules`; lockfile stable  |
+| Formatter         | **treefmt + prettier + spotless** | Prettier standalone, biome    | `treefmt` unifies md/json/yaml/nix/shell; spotless handles Java                 |
 | Task runner       | **just**               | npm scripts, make, shell scripts         | Self-documenting, no npm-lifecycle coupling                                     |
 
 ### Valid reasons to override
 
+- **Overriding Java with Kotlin** if the team is fluent and wants null-safety / coroutines.
+- **Overriding Gradle with Maven** if an upstream parent POM is already in use.
+- **Overriding Spring Data JPA with jOOQ** if the schema has heavy reporting queries
+  where typed SQL beats JPA criteria.
 - **Overriding Vitest with Jest** if an existing `jest.config.js` already ships with
   a dep that depends on Jest transforms.
-- **Overriding Drizzle with Prisma** if the team has a strong Prisma schema already.
+- **Overriding Three.js with Babylon.js** if the project needs the built-in physics /
+  scene editor and isn't constrained to the React ecosystem.
 - **Overriding Qdrant with `pgvector`** if vector count stays low (<1M) and you want
   one DB instead of two.
 - **Overriding React with Svelte/Solid** if bundle size is a hard requirement for a

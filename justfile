@@ -1,29 +1,76 @@
-default: validate
+_default:
+    @just check test
 
-# Validate governance layer: env vars, log.json shape, required files.
-validate:
-    @devenv test
+# ------------------------------------------------------------------------------
+# Development
 
-# Format all files via treefmt (markdown, json, shell).
+# Run the Spring Boot backend
+[group('dev')]
+serve:
+    gradle bootRun
+
+# Format project source files
+[group('dev')]
 fmt:
-    @treefmt
+    treefmt
 
-# Check formatting without writing changes.
-fmt-check:
-    @treefmt --check
+# Lint project source files
+[group('dev')]
+lint:
+    treefmt --ci --quiet
 
-# Show the last 20 entries of the audit log.
-log-tail:
-    @jq '.[-20:]' log.json
+# ------------------------------------------------------------------------------
+# Release
 
-# Count log entries grouped by agent_role.
-log-roles:
-    @jq 'group_by(.agent_role) | map({role: .[0].agent_role, count: length})' log.json
+# Compile sources (no execution)
+[group('release')]
+check:
+    gradle compileJava compileTestJava
 
-# Flag tasks where a write action occurred without a preceding passed adversarial_check.
-log-audit-adversarial:
-    @jq '[.[] | select(.action == "write")] \
-        | group_by(.task_id) \
-        | map({task_id: .[0].task_id, writes: length, \
-               has_passed_review: any(.adversarial_check == "passed")}) \
-        | map(select(.has_passed_review == false))' log.json
+# Build a runnable jar
+[group('release')]
+build:
+    gradle bootJar
+
+# ------------------------------------------------------------------------------
+# Test
+
+# Run project test suite
+[group('test')]
+test:
+    gradle test
+
+# Run Playwright e2e suite (requires `just serve` running in another terminal,
+# and `just seed` to have been run at least once for the data fixtures).
+[group('test')]
+e2e:
+    cd frontend && pnpm exec playwright test
+
+# ------------------------------------------------------------------------------
+# Database
+
+# Start an interactive psql session
+[group('db')]
+psql:
+    psql "$DATABASE_URL"
+
+# Seed the dev DB with 1,001,000 casks (regions, distilleries, orgs, customers,
+# warehouses, locations, fills, regauges). Single-transaction bulk load.
+[group('db')]
+seed:
+    psql "$DATABASE_URL" -f scripts/seed-million.sql
+
+# Remove project PostgreSQL state
+[group('db')]
+db-reset:
+    #!/usr/bin/env zsh
+    dir=".devenv/state/postgres"
+    [[ ! -d "$dir" ]] && exit
+
+    echo -n "{{ BOLD }}Are you sure you want to delete {{ YELLOW }}${dir}{{ NORMAL }}{{ BOLD }}? (y/N): {{ NORMAL }}"
+    read response
+
+    if [[ "$response" =~ ^[Yy]$ ]]; then
+        rm -r .devenv/state/postgres/
+        echo >&2 "🔥 PostgreSQL state deleted."
+    fi

@@ -18,7 +18,7 @@ they need to validate the environment.
 ```bash
 git clone <repo> && cd <repo>
 direnv allow                 # devenv activates, all tools available on PATH
-cp .env.example .env         # fill in ANTHROPIC_API_KEY and any project secrets
+cp .env.example .env         # fill in any project secrets
 devenv test                  # validates all tools present and required env vars set
 ```
 
@@ -33,7 +33,6 @@ For MCP servers, Claude Code plugins, and Playwright/Context7/etc. setup, see
 
 `devenv test` must confirm:
 
-- [ ] `ANTHROPIC_API_KEY` is set and non-empty
 - [ ] `nix`, `git`, `direnv` are on PATH (versions logged)
 - [ ] `log.json` is writable
 - [ ] `TODO.md` is parseable
@@ -68,4 +67,3 @@ _(Add project-specific test command here. Referenced by `TESTING.md`.)_
 - Cache permission errors on `/nix/store` — check ownership (`ls -ld /nix`)
 - `direnv` not activating — confirm the hook is in your shell rc and `direnv allow`
   has been run in this directory
-- Missing API key at runtime — `.env` not loaded; check `direnv status`
