@@ -1,0 +1,54 @@
+{
+  "user": {
+    "name": "Tom Long",
+    "handle": "@longtom",
+    "since": 2020
+  },
+  "casks": [
+    {
+      "id": 101,
+      "name": "Glenfiddich 2018",
+      "distillery": "Glenfiddich",
+      "region": "Speyside",
+      "type": "whisky",
+      "size": "Barrel",
+      "volume_litres": 200,
+      "year_filled": 2018,
+      "purchase_year": 2020,
+      "purchase_price_gbp": 4500,
+      "current_value_gbp": 7200,
+      "abv_pct": 63.0,
+      "angels_share_pct": 8.4
+    },
+    {
+      "id": 102,
+      "name": "Aberlour 2019",
+      "distillery": "Aberlour",
+      "region": "Speyside",
+      "type": "whisky",
+      "size": "Quarter Cask",
+      "volume_litres": 125,
+      "year_filled": 2019,
+      "purchase_year": 2021,
+      "purchase_price_gbp": 2800,
+      "current_value_gbp": 4100,
+      "abv_pct": 62.5,
+      "angels_share_pct": 7.0
+    },
+    {
+      "id": 103,
+      "name": "Bunnahabhain 2020",
+      "distillery": "Bunnahabhain",
+      "region": "Islay",
+      "type": "whisky",
+      "size": "Quarter Cask",
+      "volume_litres": 125,
+      "year_filled": 2020,
+      "purchase_year": 2022,
+      "purchase_price_gbp": 2400,
+      "current_value_gbp": 4800,
+      "abv_pct": 61.8,
+      "angels_share_pct": 5.5
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.vite/
+.devenv/
+*.tsbuildinfo
+*.tmp
+.DS_Store
+e2e-videos/
+playwright-report/
+test-results/
+/playwright/.cache/
